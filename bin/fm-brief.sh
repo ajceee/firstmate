@@ -212,6 +212,14 @@ The move IS the acknowledgement: without it firstmate rings again and eventually
 EOF
 INBOX_SECTION=${INBOX_SECTION%$'\n'}
 
+IFS= read -r -d '' JEV_RULE_SECTION <<'EOF' || true
+# Jev decision rule
+For bounded decisions (yes/no gate, pick one of N, rubric score, triage, relevance filter, tie-break) call `bin/fm-jev-lib.sh` via `fm_jev_call`, or the route/review-gate helpers, before reasoning it out.
+The answer is advisory: if Jev is unavailable, decide yourself.
+Never use Jev for open-ended generation.
+EOF
+JEV_RULE_SECTION=${JEV_RULE_SECTION%$'\n'}
+
 if [ "$KIND" = secondmate ]; then
 SECONDMATE_PROJECTS=""
 idx=1
@@ -402,6 +410,8 @@ The report is the only thing that survives, so anything worth keeping must be in
    the daemon accepts \`respond\` immediately and runs the round in the background, so a killed or
    timed-out call was only waiting for a read while the run kept working.
 
+$JEV_RULE_SECTION
+
 $INBOX_SECTION
 
 # Definition of done
@@ -492,6 +502,8 @@ $ASK_USER_BLOCK
    going. A drive-call error, timeout, slow read, or generic unreachability is NOT a daemon error:
    the daemon accepts \`respond\` immediately and runs the round in the background, so a killed or
    timed-out call was only waiting for a read while the run kept working.
+
+$JEV_RULE_SECTION
 
 $INBOX_SECTION
 

@@ -890,4 +890,29 @@ test_secondmate_marked_request_reporting_contract
 test_secondmate_directory_paths_are_absolute_and_output_is_stable
 test_pause_verb_override_renders_all_brief_scaffolds
 test_scout_and_secondmate_load_decision_hold_policy
+test_jev_decision_rule_in_scout_and_ship() {
+  local home id brief
+  home="$TMP_ROOT/jev-rule-home"
+  mkdir -p "$home/data"
+  id="brief-jev-rule-scout"
+  FM_HOME="$home" "$ROOT/bin/fm-brief.sh" "$id" alpha --scout >/dev/null 2>&1
+  brief="$home/data/$id/brief.md"
+  assert_present "$brief" "scout brief was not scaffolded"
+  assert_grep "# Jev decision rule" "$brief" "scout brief missing Jev decision rule heading"
+  assert_grep "advisory" "$brief" "scout brief Jev rule must state the answer is advisory"
+  assert_grep "fm_jev_call" "$brief" "scout brief Jev rule must name fm_jev_call"
+  # shellcheck disable=SC2016 # The {TASK} literal must remain unexpanded to check the brief output.
+  assert_no_grep '${TASK}' "$brief" "scout brief Jev rule must not be inside the task placeholder"
+  for mode in no-mistakes direct-PR local-only; do
+    id="brief-jev-rule-$mode"
+    FM_HOME="$home" "$ROOT/bin/fm-brief.sh" "$id" alpha --mode "$mode" >/dev/null 2>&1
+    brief="$home/data/$id/brief.md"
+    assert_present "$brief" "$mode brief was not scaffolded"
+    assert_grep "# Jev decision rule" "$brief" "$mode ship brief missing Jev decision rule heading"
+    assert_grep "advisory" "$brief" "$mode ship brief Jev rule must state the answer is advisory"
+  done
+  pass "fm-brief.sh: Jev decision rule block present in scout and all ship modes"
+}
+
 test_scout_and_secondmate_scaffold
+test_jev_decision_rule_in_scout_and_ship

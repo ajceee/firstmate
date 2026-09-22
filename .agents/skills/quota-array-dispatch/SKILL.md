@@ -123,7 +123,10 @@ Do not compare headroom against runway by hand.
 Do not use pace or signed reserve as a later tie-break layer.
 Do not read `aheadWindowIds`, `behindWindowIds`, `onPaceWindowIds`, `limitingWindowIds`, or other window-id lists to reconstruct what `spendPriority` already computed.
 
-Genuine ties: stop and report every tied candidate for captain choice.
+Genuine ties: before reporting, run `bin/fm-jev-route.sh --candidates '<json array of tied harness:model ids>' --task '<task summary>' --notes '<json object mapping each candidate to its known subscription/api type, reasoning class, and spendPriority>'`.
+On a winner, select it and disclose `Jev tie-break: <winner>` in the rationale.
+On `none` or non-zero exit, stop and report every tied candidate for captain choice.
+Jev never runs before the three gates plus spendPriority, never overrides a hard-gate decision, and never downgrades the strongest-reasoning class.
 Do not select by array order, harness name, or another arbitrary identity ordering.
 Report duplicate concrete profiles as a configuration error.
 
