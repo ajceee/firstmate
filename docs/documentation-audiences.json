@@ -277,6 +277,38 @@
       "audience": "public-product"
     },
     {
+      "path": "docs/agents/agentteams-plan-gate.md",
+      "audience": "agent-runtime"
+    },
+    {
+      "path": "docs/agents/bootstrap-sweeps.md",
+      "audience": "agent-runtime"
+    },
+    {
+      "path": "docs/agents/captain-label-translation.md",
+      "audience": "agent-runtime"
+    },
+    {
+      "path": "docs/agents/custom-checks.md",
+      "audience": "agent-runtime"
+    },
+    {
+      "path": "docs/agents/jev-decision-layer.md",
+      "audience": "agent-runtime"
+    },
+    {
+      "path": "docs/agents/layout.md",
+      "audience": "agent-runtime"
+    },
+    {
+      "path": "docs/agents/validation-supersession.md",
+      "audience": "agent-runtime"
+    },
+    {
+      "path": "docs/jev-reference.md",
+      "audience": "agent-runtime"
+    },
+    {
       "path": "docs/agent-control.md",
       "audience": "maintainer-architecture"
     },
