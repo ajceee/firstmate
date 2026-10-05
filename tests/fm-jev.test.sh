@@ -181,6 +181,17 @@ else
     bad "non-object --notes should exit 2 (got $rc)"
   fi
 fi
+# 14. Lib: .env fallback supplies the key when the env var is unset (no network).
+ENVROOT=$(mktemp -d "${TMPDIR:-/tmp}/fm-jev-env.XXXXXX")
+printf 'OPENCODE_ZEN_KEY=fake-env-file-key-never-committed\n' > "$ENVROOT/.env"
+export FM_JEV_FAKE_MODE=free-ok
+if (unset OPENCODE_ZEN_KEY; FM_ROOT="$ENVROOT" fm_jev_call --state s --questions '{"a":{"type":"noul","instructions":"x?"}}' >/dev/null 2>&1); then
+  ok ".env fallback supplies key"
+else
+  bad ".env fallback should supply key"
+fi
+unset FM_JEV_FAKE_MODE
+rm -rf "$ENVROOT"
 printf "%s
 " "--- fm-jev: $PASS passed, $FAIL failed ---"
 [ "$FAIL" -eq 0 ]

@@ -18,14 +18,34 @@ FM_JEV_MODEL_PAID="jev-1.13"
 fm_jev_endpoint() { printf '%s\n' "${FM_JEV_ENDPOINT:-$FM_JEV_ENDPOINT_DEFAULT}"; }
 
 fm_jev_key() {
-  [ -n "${OPENCODE_ZEN_KEY:-}" ] || return 1
-  printf '%s' "$OPENCODE_ZEN_KEY"
+  if [ -n "${OPENCODE_ZEN_KEY:-}" ]; then
+    printf '%s' "$OPENCODE_ZEN_KEY"
+    return 0
+  fi
+  local root="${FM_ROOT:-}"
+  if [ -z "$root" ] && [ -n "${BASH_SOURCE[0]:-}" ]; then
+    root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  fi
+  local envfile="${root:+$root/.env}"
+  local line val
+  if [ -n "$envfile" ] && [ -f "$envfile" ]; then
+    line=$(grep -E '^[[:space:]]*OPENCODE_ZEN_KEY[[:space:]]*=' "$envfile" 2>/dev/null | tail -n 1)
+    if [ -n "$line" ]; then
+      val=${line#*=}
+      val=$(printf '%s' "$val" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'$/\1/")
+      if [ -n "$val" ]; then
+        printf '%s' "$val"
+        return 0
+      fi
+    fi
+  fi
+  return 1
 }
 
 # fm_jev_available: 0 when node exists and a key is set (no network call).
 fm_jev_available() {
   command -v node >/dev/null 2>&1 || return 1
-  [ -n "${OPENCODE_ZEN_KEY:-}" ] || return 1
+  fm_jev_key >/dev/null 2>&1 || return 1
   return 0
 }
 
