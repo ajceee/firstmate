@@ -130,6 +130,10 @@ Do not add model-specific versions of that policy.
 Dispatch only on a backend that `fm-spawn` validates as spawn-capable; pass an explicit per-spawn `--backend` only under that exact task's own authority, never as later-task precedent (selection contract: [`docs/configuration.md`](docs/configuration.md) "Runtime backend").
 A missing dependency, authentication failure, unsupported backend, or version refusal is a blocker; never silently retry on another backend.
 
+> A dev server run with file-watch reload churns pids every few seconds, so attribute its children
+> by the launch record rather than by matching a pid, and run `dev` servers with reload off unless
+> someone is actively editing.
+
 ## 5. Recovery
 
 After the one session-start digest, reconcile reality with durable records before taking new work.
@@ -209,8 +213,17 @@ On a `no-mistakes-prod-only` project, classify the task's surface: internal-only
 An unregistered project or absent registry resolves to `no-mistakes` with yolo off, and the registration gap goes to the captain.
 Record the resulting mode, `yolo` merge posture, and the one-line reason for any deviation in the backlog item note.
 
+> A gate's acceptance is a durable record, not a spoken sentence: a worker that finds no acceptance
+> in its brief, its task thread, or the artifact it gates treats the gate as unanswered and asks
+> once, and the captain's answer is written where that worker reads it.
+
 Treat file or subsystem overlap as a risk signal rather than an automatic reason to wait, and dispatch isolated work immediately with no concurrency cap when each change can be independently implemented and validated and the selected delivery path can reconcile ordinary rebases or conflicts.
 Serialize only for a true semantic dependency, shared mutable external state, incompatible concurrent migration, or another concrete condition that makes independent progress or reconciliation unsafe; same-file editing alone is insufficient, and genuine blockers remain durable.
+
+> Two lanes flipping different rows of the same keyed table (`docs/requirements-matrix.md`,
+> `docs/TEST-CASES.md`, `docs/TEST-PLAN.md`) is ordinary contention rather than a semantic
+> dependency: rebase before landing, keep both lanes' rows, and regenerate any generated artifact
+> in the same commit from the merged source instead of merging it as a binary.
 Write the task-specific brief under section 11 before spawning.
 Fill the task subsections according to section 11.
 
@@ -418,6 +431,10 @@ Keep additions task-specific rather than repeating lifecycle instructions, and a
 
 Every ship brief must retain the worktree-isolation assertion and stop if launched in the primary checkout.
 If a ship task touches firstmate's shared tracked material, explicitly require `firstmate-coding-guidelines` before editing.
+
+> Every brief that starts a background process - a dev server, watcher, poller, or preview - names
+> its owner and its kill step in the same brief, and the worker verifies the process is gone before
+> it reports done.
 If a task will drive Herdr lifecycle behavior, scaffold with `--herdr-lab`; if that need appears after an unguarded scaffold, stop and regenerate rather than adding commands by hand.
 The generated Herdr contract must use a named non-`default` isolated lab and its guarded helper for every lifecycle action.
 
@@ -439,7 +456,7 @@ Auth, use cases, helper-script ownership, and tests: `docs/agents/jev-decision-l
 
 Orchestration decisions firstmate makes itself - dispatch tie-breaks, review/auto triage on crewmate reports, choosing which open decision to surface first - must consult Jev first when a bounded choice exists, falling back to the current rules on failure.
 
-AgentTeams plan gate (captain rule, 2026-09-23): before creating a team or adding/reassigning members, follow the Jev routing, plan-presentation, and approval steps in `docs/agents/agentteams-plan-gate.md` and wait for explicit user approval.
+AgentTeams plan gate (captain rule, 2026-09-23; hook-enforced 2026-10-05): all work here is brainstorming-first and runs through AgentTeams with at least one Agency expert member, every member's model routed by `bin/fm-model-route.sh` (Jev, performance-first), and a task-board card per team. Follow `docs/agents/agentteams-plan-gate.md` and wait for explicit user approval; `bin/fm-orchestration-gate.mjs` blocks violations.
 Create teams only with `approval: "required"`; `approval: "automatic"` is never used for user-facing projects, and any material mid-run change (new members, model swaps, reassignment) goes back through those steps before it takes effect.
 Parallel members sharing one worktree must never run `git stash`, `git checkout -- <file>`, `git restore`, `git reset`, or `git clean`. They commit only their own paths, check whether a failure is pre-existing in a temp `git worktree`, and use a unique port for local servers. Prefer one worktree per member when file ownership overlaps.
 AgentTeams state is runtime-owned (captain rule, 2026-09-23): never hand-edit `.agent-teams/*/team.json` (or any file under `.agent-teams/`), including your own team's. A valid-JSON edit can still fail validation (e.g. `"assignee": null` rather than an absent key), and one invalid team blocks the runtime from loading every team. Unassign, reassign, cancel, or re-plan only through `agent_teams_edit_plan` and the other `agent_teams_*` tools; if the runtime rejects state, report it to the captain rather than patching the file. `bin/fm-agentteams-state-pretool-check.sh` enforces this as a PreToolUse hook.
